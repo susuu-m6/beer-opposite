@@ -1,16 +1,18 @@
 [
   {"id": 8750, "kr": "카스", "en": "Cass Fresh", "style": "American Adjunct Lager", "status": "verified"},
+  {"id": 3981, "kr": "하이트", "en": "Hite", "style": "Euro Pale Lager", "status": "verified"},
   {"id": 246, "kr": "하이네켄", "en": "Heineken Lager Beer", "style": "Euro Pale Lager", "status": "verified"},
   {"id": 2779, "kr": "아사히 슈퍼드라이", "en": "Asahi Super Dry", "style": "Japanese Rice Lager", "status": "verified"},
   {"id": 429, "kr": "필스너 우르켈", "en": "Pilsner Urquell", "style": "Czech Pilsener", "status": "verified"},
   {"id": 276, "kr": "시에라네바다 페일에일", "en": "Sierra Nevada Pale Ale", "style": "American Pale Ale (APA)", "status": "verified"},
   {"id": 754, "kr": "기네스", "en": "Guinness Draught", "style": "Irish Dry Stout", "status": "verified"},
   {"id": 248, "kr": "호가든", "en": "Hoegaarden Original White Ale", "style": "Witbier", "status": "verified"},
+  {"id": 1212, "kr": "블루문", "en": "Blue Moon Belgian White", "style": "Witbier", "status": "verified"},
   {"id": 1256, "kr": "파울라너 헤페바이스", "en": "Paulaner Hefe-Weissbier Naturtrüb", "style": "Hefeweizen", "status": "verified"},
   {"id": 2137, "kr": "레페 블론드", "en": "Leffe Blonde", "style": "Belgian Pale Ale", "status": "verified"},
   {"id": 695, "kr": "듀벨", "en": "Duvel", "style": "Belgian Strong Pale Ale", "status": "verified"},
-  {"id": 571, "kr": "사무엘 스미스 오트밀 스타우트", "en": "Samuel Smith's Oatmeal Stout", "style": "Oatmeal Stout", "status": "verified"},
   {"id": 916, "kr": "라구니타스 IPA", "en": "Lagunitas IPA", "style": "American IPA", "status": "verified"},
-  {"id": 599, "kr": "린데만스 프랑부아즈", "en": "Lindemans Framboise", "style": "Lambic - Fruit", "status": "verified"},
-  {"id": 2512, "kr": "시메이 블루", "en": "Chimay Grande Réserve (Blue)", "style": "Belgian Strong Dark Ale", "status": "verified"}
+  {"id": 11757, "kr": "파운더스 브렉퍼스트 스타우트", "en": "Founders Breakfast Stout", "style": "American Double / Imperial Stout", "status": "verified"},
+  {"id": 599, "kr": "린데만스 프람부아즈", "en": "Lindemans Framboise", "style": "Lambic - Fruit", "status": "verified"},
+  {"id": 1745, "kr": "두체스 드 부르고뉴", "en": "Duchesse De Bourgogne", "style": "Flanders Red Ale", "status": "verified"}
 ]
