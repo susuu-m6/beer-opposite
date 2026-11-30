@@ -372,6 +372,9 @@ input[type=range][disabled] { opacity: .4; cursor: default; }
 .qr-dock { display: none; }
 .loading { text-align: center; padding: 2rem 0; font-weight: 700; }
 
+@media (max-width: 359px) {
+  .lv-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+}
 @media (min-width: 560px) {
   .frame { padding-left: calc(var(--i) + 1.25rem); padding-right: calc(var(--i) + 1.25rem); }
   .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -383,10 +386,10 @@ input[type=range][disabled] { opacity: .4; cursor: default; }
   .hero { padding-top: 3rem; }
 }
 @media (min-width: 1280px) {
-  html { font-size: 19px; }
+  html { font-size: 20px; }
   .wrap { max-width: 840px; }
-  .axis-label { font-size: 14px; }
-  .badge text { font-size: 13px; }
+  .axis-label { font-size: 15px; }
+  .badge text { font-size: 14px; }
   .qr-dock {
     display: block;
     position: fixed;
@@ -1142,7 +1145,7 @@ function startApp({ web, map, seeds }) {
       const t0 = performance.now(), dur = 300;
       const lerp = (a, b, p) => a + (b - a) * p;
       const step = now => {
-        const p0 = Math.min(1, (now - t0) / dur);
+        const p0 = Math.max(0, Math.min(1, (now - t0) / dur));
         const p = 1 - Math.pow(1 - p0, 3);
         const mid = {
           me: { x: lerp(start.me.x, end.me.x, p), y: lerp(start.me.y, end.me.y, p), o: lerp(start.me.o, end.me.o, p) },
