@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정반대 맥주 추천기</title>
+</head>
+<body>
+<main id="app"></main>
+
+<script id="engine">
+const LEVEL_NAMES = ["평소 취향", "살짝 옆길", "낯선 동네", "반대편 입구", "거의 정반대", "완전 정반대"];
+
+function createEngine(data) {
+  const styles = data.styles;
+  const S = styles.length;
+  const n = data.n_users;
+  const bin = atob(data.matrix_b64);
+  const q = new Int8Array(Uint8Array.from(bin, c => c.charCodeAt(0)).buffer);
+  if (q.length !== n * S) throw new Error("평점표 크기가 맞지 않습니다: " + q.length);
+
+  const norms = new Float64Array(n);
+  for (let u = 0; u < n; u++) {
+    let s2 = 0;
+    const row = u * S;
+    for (let s = 0; s < S; s++) {
+      const v = q[row + s];
+      if (v !== -128) { const x = v / 10; s2 += x * x; }
+    }
+    norms[u] = Math.sqrt(s2);
+  }
+
+  const sidx = new Map(styles.map((s, i) => [s, i]));
+  const bands = {};
+  for (const k of Object.keys(data.bands)) {
+    if (k !== "0") bands[k] = [Math.round(data.bands[k][0] * n), Math.round(data.bands[k][1] * n)];
+  }
+
+  function scoreStyles(users, minN = 5) {
+    const sum = new Float64Array(S);
+    const cnt = new Int32Array(S);
+    for (const u of users) {
+      const row = u * S;
+      for (let s = 0; s < S; s++) {
+        const v = q[row + s];
+        if (v !== -128) { sum[s] += v / 10; cnt[s]++; }
+      }
+    }
+    const out = new Float64Array(S);
+    for (let s = 0; s < S; s++) out[s] = cnt[s] >= minN ? sum[s] / cnt[s] : NaN;
+    return out;
+  }
+
+  function buildVector(likedStyles, dislikedStyles) {
+    const v = new Float64Array(S);
+    for (const st of likedStyles) {
+      if (!sidx.has(st)) throw new Error("알 수 없는 스타일: " + st);
+      v[sidx.get(st)] += 1;
+    }
+    for (const st of dislikedStyles) {
+      if (!sidx.has(st)) throw new Error("알 수 없는 스타일: " + st);
+      v[sidx.get(st)] -= 1;
+    }
+    return v;
+  }
+
+  function neighborOrder(v) {
+    let nv = 0;
+    const nz = [];
+    for (let s = 0; s < S; s++) if (v[s] !== 0) { nv += v[s] * v[s]; nz.push(s); }
+    nv = Math.sqrt(nv);
+    const sim = new Float64Array(n);
+    for (let u = 0; u < n; u++) {
+      if (norms[u] === 0) { sim[u] = 0; continue; }
+      const row = u * S;
+      let dot = 0;
+      for (const s of nz) {
+        const x = q[row + s];
+        if (x !== -128) dot += (x / 10) * v[s];
+      }
+      sim[u] = dot / (norms[u] * nv);
+    }
+    const order = Array.from({ length: n }, (_, i) => i);
+    order.sort((a, b) => sim[b] - sim[a]);
+    return order;
+  }
+
+  function topK(score, excluded, k) {
+    const sc = Float64Array.from(score);
+    for (const s of excluded) sc[s] = NaN;
+    const idx = Array.from({ length: S }, (_, i) => i).filter(i => !Number.isNaN(sc[i]));
+    idx.sort((a, b) => sc[b] - sc[a]);
+    return idx.slice(0, k).map(i => ({ index: i, style: styles[i], score: sc[i] }));
+  }
+
+  function check(likedStyles, dislikedStyles) {
+    if (likedStyles.length === 0) return { ok: false, reason: "noLike" };
+    const v = buildVector(likedStyles, dislikedStyles);
+    if (!v.some(x => x !== 0)) return { ok: false, reason: "cancel" };
+    return { ok: true, v };
+  }
+
+  function recommendAll(likedStyles, dislikedStyles, k = 5) {
+    const c = check(likedStyles, dislikedStyles);
+    if (!c.ok) return c;
+    const order = neighborOrder(c.v);
+    const base = scoreStyles(order.slice(0, 50));
+    const excluded = [...likedStyles, ...dislikedStyles].map(st => sidx.get(st));
+    const levels = [topK(base, excluded, k)];
+    for (let level = 1; level <= 5; level++) {
+      const [lo, hi] = bands[level];
+      const band = scoreStyles(order.slice(lo, hi));
+      const contrast = band.map((x, s) => x - (Number.isNaN(base[s]) ? 0 : base[s]));
+      levels.push(topK(contrast, excluded, k));
+    }
+    return { ok: true, levels };
+  }
+
+  function recommendStyles(likedStyles, dislikedStyles, level, k = 5) {
+    const r = recommendAll(likedStyles, dislikedStyles, k);
+    return r.ok ? r.levels[level] : r;
+  }
+
+  return { styles, sidx, n, recommendAll, recommendStyles };
+}
+
+const ENGINE_TESTS = [
+  {
+    name: "테스트 A",
+    liked: ["American Adjunct Lager", "Euro Pale Lager"],
+    disliked: ["Irish Dry Stout"],
+    expect: {
+      0: [["Dortmunder / Export Lager", 0.380], ["California Common / Steam Beer", 0.315], ["Flanders Oud Bruin", 0.300], ["Gueuze", 0.260], ["English Bitter", 0.238]],
+      3: [["Keller Bier / Zwickel Bier", 0.546], ["Rauchbier", 0.477], ["English Barleywine", 0.371], ["Belgian Strong Dark Ale", 0.363], ["English Porter", 0.341]],
+      5: [["Keller Bier / Zwickel Bier", 0.456], ["English Barleywine", 0.417], ["Bière de Champagne / Bière Brut", 0.393], ["Rauchbier", 0.371], ["Belgian Strong Dark Ale", 0.371]]
+    }
+  },
+  {
+    name: "테스트 B",
+    liked: ["American IPA", "Russian Imperial Stout"],
+    disliked: [],
+    expect: {
+      0: [["Milk / Sweet Stout", 0.415], ["English Porter", 0.380], ["American Barleywine", 0.375], ["Foreign / Export Stout", 0.363], ["American Wild Ale", 0.333]],
+      5: [["Scottish Gruit / Ancient Herbed Ale", 0.710], ["Euro Dark Lager", 0.442], ["Keller Bier / Zwickel Bier", 0.365], ["English Pale Mild Ale", 0.340], ["Gose", 0.329]]
+    }
+  }
+];
+
+function runEngineTests(engine, log = console.log) {
+  let allPass = true;
+  for (const t of ENGINE_TESTS) {
+    const all = engine.recommendAll(t.liked, t.disliked);
+    for (const level of Object.keys(t.expect)) {
+      const got = all.levels[level].map(r => [r.style, Math.round(r.score * 1000) / 1000]);
+      const exp = t.expect[level];
+      const diffs = [];
+      for (let i = 0; i < Math.max(got.length, exp.length); i++) {
+        const g = got[i], e = exp[i];
+        if (!g || !e || g[0] !== e[0] || Math.abs(g[1] - e[1]) > 1e-9) {
+          diffs.push(`${i + 1}위 기대 ${e ? e[0] + " (" + e[1].toFixed(3) + ")" : "없음"} / 실제 ${g ? g[0] + " (" + g[1].toFixed(3) + ")" : "없음"}`);
+        }
+      }
+      const pass = diffs.length === 0;
+      allPass = allPass && pass;
+      log(`${pass ? "PASS" : "FAIL"} ${t.name} 강도 ${level}${pass ? "" : "\n  " + diffs.join("\n  ")}`);
+    }
+  }
+  log(allPass ? "전체 PASS" : "FAIL 있음");
+  return allPass;
+}
+</script>
+
+<script>
+function parseCSV(text) {
+  text = text.replace(/^﻿/, "");
+  const rows = [];
+  let row = [], field = "", inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false;
+      } else field += c;
+    } else if (c === '"') inQ = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); rows.push(row); row = []; field = "";
+    } else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  const header = rows.shift();
+  return rows.filter(r => r.length > 1).map(r => Object.fromEntries(header.map((h, i) => [h, r[i]])));
+}
+
+async function loadData() {
+  const [web, csv, seeds] = await Promise.all([
+    fetch("data/web_data.json").then(r => r.json()),
+    fetch("data/style_map.csv").then(r => r.text()),
+    fetch("data/seed_beers.json").then(r => r.json())
+  ]);
+  return { web, map: parseCSV(csv), seeds };
+}
+
+loadData().then(({ web }) => {
+  const engine = createEngine(web);
+  if (new URLSearchParams(location.search).get("test") === "1") runEngineTests(engine);
+});
+</script>
+</body>
+</html>

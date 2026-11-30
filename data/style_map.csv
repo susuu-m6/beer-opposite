@@ -1,0 +1,105 @@
+﻿beer_style,x,y,cluster,cluster_name
+Altbier,-0.0023,0.0769,1,클래식 에일계
+American Adjunct Lager,-0.7193,-0.028,0,대중 라거·가향맥주계
+American Amber / Red Ale,-0.0728,0.1207,1,클래식 에일계
+American Amber / Red Lager,-0.3886,0.0717,0,대중 라거·가향맥주계
+American Barleywine,0.2322,-0.3291,4,진한 크래프트계
+American Black Ale,0.2601,-0.0637,4,진한 크래프트계
+American Blonde Ale,-0.3262,0.0887,1,클래식 에일계
+American Brown Ale,0.1107,0.0212,4,진한 크래프트계
+American Dark Wheat Ale,-0.1591,-0.0544,2,필스너·유럽 라거계
+American Double / Imperial IPA,0.515,-0.2204,4,진한 크래프트계
+American Double / Imperial Pilsner,0.1137,-0.122,1,클래식 에일계
+American Double / Imperial Stout,0.446,-0.2093,4,진한 크래프트계
+American IPA,0.4195,0.149,4,진한 크래프트계
+American Malt Liquor,-0.5306,-0.1556,0,대중 라거·가향맥주계
+American Pale Ale (APA),0.1344,0.2773,2,필스너·유럽 라거계
+American Pale Lager,-0.4945,0.0535,0,대중 라거·가향맥주계
+American Pale Wheat Ale,-0.3188,0.1147,0,대중 라거·가향맥주계
+American Porter,0.2486,0.0501,4,진한 크래프트계
+American Stout,0.1616,0.0034,4,진한 크래프트계
+American Strong Ale,0.208,-0.3098,4,진한 크래프트계
+American Wild Ale,0.2803,0.0099,3,사워·와일드계
+Baltic Porter,0.3142,-0.0899,4,진한 크래프트계
+Belgian Dark Ale,-0.0226,-0.0832,1,클래식 에일계
+Belgian IPA,0.3306,-0.0609,5,벨기에·밀맥주계
+Belgian Pale Ale,0.0903,0.0534,5,벨기에·밀맥주계
+Belgian Strong Dark Ale,0.3128,-0.2061,5,벨기에·밀맥주계
+Belgian Strong Pale Ale,0.279,-0.0763,5,벨기에·밀맥주계
+Berliner Weissbier,-0.0312,0.1637,3,사워·와일드계
+Bière de Champagne / Bière Brut,-0.0648,-0.1074,1,클래식 에일계
+Bière de Garde,0.1093,-0.0119,3,사워·와일드계
+Black & Tan,-0.3267,-0.0593,0,대중 라거·가향맥주계
+Bock,-0.273,-0.0278,1,클래식 에일계
+Braggot,-0.1406,-0.1691,1,클래식 에일계
+California Common / Steam Beer,0.0906,0.2143,2,필스너·유럽 라거계
+Chile Beer,-0.3908,-0.2298,0,대중 라거·가향맥주계
+Cream Ale,-0.2623,0.1027,1,클래식 에일계
+Czech Pilsener,-0.0259,0.3067,2,필스너·유럽 라거계
+Doppelbock,0.1718,-0.096,4,진한 크래프트계
+Dortmunder / Export Lager,0.0292,0.2904,2,필스너·유럽 라거계
+Dubbel,0.2812,-0.0472,5,벨기에·밀맥주계
+Dunkelweizen,0.1027,0.0958,5,벨기에·밀맥주계
+Eisbock,0.2395,-0.1464,4,진한 크래프트계
+English Barleywine,0.1082,-0.2639,4,진한 크래프트계
+English Bitter,0.0551,0.3101,2,필스너·유럽 라거계
+English Brown Ale,-0.0721,0.1547,1,클래식 에일계
+English Dark Mild Ale,0.0121,0.1743,2,필스너·유럽 라거계
+English India Pale Ale (IPA),-0.0931,0.0214,1,클래식 에일계
+English Pale Ale,-0.2191,0.1211,1,클래식 에일계
+English Pale Mild Ale,-0.0801,0.0516,2,필스너·유럽 라거계
+English Porter,0.2377,0.0937,4,진한 크래프트계
+English Stout,-0.0059,0.0352,1,클래식 에일계
+English Strong Ale,0.0759,-0.0987,1,클래식 에일계
+Euro Dark Lager,-0.3949,-0.0253,0,대중 라거·가향맥주계
+Euro Pale Lager,-0.6137,0.0065,0,대중 라거·가향맥주계
+Euro Strong Lager,-0.4979,-0.1588,0,대중 라거·가향맥주계
+Extra Special / Strong Bitter (ESB),0.0758,0.1731,1,클래식 에일계
+Faro,-0.0956,-0.1523,1,클래식 에일계
+Flanders Oud Bruin,0.1103,-0.0427,3,사워·와일드계
+Flanders Red Ale,0.204,-0.0354,3,사워·와일드계
+Foreign / Export Stout,0.1816,-0.0743,4,진한 크래프트계
+Fruit / Vegetable Beer,-0.5009,-0.1826,0,대중 라거·가향맥주계
+German Pilsener,-0.1374,0.3407,2,필스너·유럽 라거계
+Gose,0.1538,0.0109,3,사워·와일드계
+Gueuze,0.2549,0.0428,3,사워·와일드계
+Happoshu,-0.1652,-0.1043,1,클래식 에일계
+Hefeweizen,0.2292,0.3231,5,벨기에·밀맥주계
+Herbed / Spiced Beer,-0.3562,-0.2301,0,대중 라거·가향맥주계
+Irish Dry Stout,-0.0788,0.0659,1,클래식 에일계
+Irish Red Ale,-0.2085,0.0604,1,클래식 에일계
+Japanese Rice Lager,-0.5122,-0.0343,0,대중 라거·가향맥주계
+Keller Bier / Zwickel Bier,0.2291,0.2455,3,사워·와일드계
+Kristalweizen,-0.0522,0.172,2,필스너·유럽 라거계
+Kvass,-0.1408,-0.1271,1,클래식 에일계
+Kölsch,-0.1018,0.2353,2,필스너·유럽 라거계
+Lambic - Fruit,0.0561,-0.0577,3,사워·와일드계
+Lambic - Unblended,0.2027,0.04,3,사워·와일드계
+Light Lager,-0.6853,-0.1125,0,대중 라거·가향맥주계
+Low Alcohol Beer,-0.4596,-0.1197,0,대중 라거·가향맥주계
+Maibock / Helles Bock,0.0182,0.069,1,클래식 에일계
+Milk / Sweet Stout,0.1634,0.0322,4,진한 크래프트계
+Munich Dunkel Lager,-0.1682,0.1427,2,필스너·유럽 라거계
+Munich Helles Lager,0.0576,0.3503,2,필스너·유럽 라거계
+Märzen / Oktoberfest,-0.1055,0.1837,2,필스너·유럽 라거계
+Oatmeal Stout,0.321,0.0811,4,진한 크래프트계
+Old Ale,0.2061,-0.2476,4,진한 크래프트계
+Pumpkin Ale,-0.3539,-0.1524,0,대중 라거·가향맥주계
+Quadrupel (Quad),0.5069,-0.1102,5,벨기에·밀맥주계
+Rauchbier,-0.0144,-0.1024,3,사워·와일드계
+Roggenbier,0.115,0.0708,3,사워·와일드계
+Russian Imperial Stout,0.5464,-0.1762,4,진한 크래프트계
+Rye Beer,0.282,0.0763,4,진한 크래프트계
+Sahti,-0.0767,-0.1187,1,클래식 에일계
+Saison / Farmhouse Ale,0.3023,0.0612,5,벨기에·밀맥주계
+Schwarzbier,0.0862,0.1518,2,필스너·유럽 라거계
+Scotch Ale / Wee Heavy,0.198,-0.1936,4,진한 크래프트계
+Scottish Ale,-0.0224,0.0002,1,클래식 에일계
+Scottish Gruit / Ancient Herbed Ale,-0.1015,-0.0677,1,클래식 에일계
+Smoked Beer,-0.0201,-0.0909,1,클래식 에일계
+Tripel,0.2827,-0.1071,5,벨기에·밀맥주계
+Vienna Lager,-0.0514,0.2864,2,필스너·유럽 라거계
+Weizenbock,0.3724,-0.0122,5,벨기에·밀맥주계
+Wheatwine,0.0464,-0.2201,1,클래식 에일계
+Winter Warmer,-0.1603,-0.1982,1,클래식 에일계
+Witbier,-0.0763,0.0727,1,클래식 에일계
