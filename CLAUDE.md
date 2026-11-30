@@ -56,7 +56,7 @@ beer-opposite/
 | `n_users` | 4779 |
 | `matrix_b64` | 사용자 × 스타일 평점표. int8을 행 우선으로 이어 붙인 뒤 base64로 인코딩했다. **값 ÷ 10 = 중심화 평점**, **-128 = 안 마셔봄(빈칸)** |
 | `bands` | `{"0": "top50", "1": [0.2, 0.4], "2": [0.4, 0.6], "3": [0.6, 0.8], "4": [0.8, 0.95], "5": [0.95, 1.0]}` |
-| `seed_beers` | 파트2가 정한 입력용 맥주 16개. **웹에서는 쓰지 않고** `seed_beers.json`으로 대체한다 (3.3 참고) |
+| `seed_beers` | 입력용 맥주 16개(팀 최종본). `seed_beers.json`과 같은 목록이다. 웹은 `seed_beers.json`을 읽는다 (3.3 참고) |
 | `top_beers` | `{스타일: [{beer_name, brewery_name, abv, rating}, ...]}` 스타일별 대표 맥주 최대 3개 (리뷰 30개 이상 중 평점 순) |
 | `style_info` | `{스타일: {n_review, rating, abv}}` |
 
@@ -95,31 +95,33 @@ const q = new Int8Array(bytes.buffer);
 
 ### 3.3 `seed_beers.json` (1단계 입력용 맥주)
 
-파트2의 16개는 스타일이 10개뿐이고(카스·버드와이저·칭따오·코로나가 모두 American Adjunct Lager), **사워·와일드계와 진한 크래프트계가 하나도 없어서** IPA나 스타우트 취향을 입력할 수 없었다. 그래서 겹치는 것을 빼고 빈 군집을 채운다. 추천 계산은 스타일 단위라서 이 목록을 바꿔도 `web_data.json`은 그대로 쓸 수 있다.
+팀 최종본 16개다. 파트2 초안 16개는 스타일이 10개뿐이고(카스·버드와이저·칭따오·코로나가 모두 American Adjunct Lager), **사워·와일드계와 진한 크래프트계가 하나도 없어서** IPA나 스타우트 취향을 입력할 수 없었다. 최종본은 겹치는 것을 줄이고 빈 군집을 채웠다. `web_data.json`의 `seed_beers`도 같은 16개다(`status` 필드만 없다). 추천 계산은 스타일 단위라서 이 목록을 바꿔도 평점표는 그대로 쓸 수 있다.
 
 ```json
 [
   {"id": 8750, "kr": "카스", "en": "Cass Fresh", "style": "American Adjunct Lager", "status": "verified"},
+  {"id": 3981, "kr": "하이트", "en": "Hite", "style": "Euro Pale Lager", "status": "verified"},
   {"id": 246, "kr": "하이네켄", "en": "Heineken Lager Beer", "style": "Euro Pale Lager", "status": "verified"},
   {"id": 2779, "kr": "아사히 슈퍼드라이", "en": "Asahi Super Dry", "style": "Japanese Rice Lager", "status": "verified"},
   {"id": 429, "kr": "필스너 우르켈", "en": "Pilsner Urquell", "style": "Czech Pilsener", "status": "verified"},
   {"id": 276, "kr": "시에라네바다 페일에일", "en": "Sierra Nevada Pale Ale", "style": "American Pale Ale (APA)", "status": "verified"},
   {"id": 754, "kr": "기네스", "en": "Guinness Draught", "style": "Irish Dry Stout", "status": "verified"},
   {"id": 248, "kr": "호가든", "en": "Hoegaarden Original White Ale", "style": "Witbier", "status": "verified"},
+  {"id": 1212, "kr": "블루문", "en": "Blue Moon Belgian White", "style": "Witbier", "status": "verified"},
   {"id": 1256, "kr": "파울라너 헤페바이스", "en": "Paulaner Hefe-Weissbier Naturtrüb", "style": "Hefeweizen", "status": "verified"},
   {"id": 2137, "kr": "레페 블론드", "en": "Leffe Blonde", "style": "Belgian Pale Ale", "status": "verified"},
   {"id": 695, "kr": "듀벨", "en": "Duvel", "style": "Belgian Strong Pale Ale", "status": "verified"},
-  {"id": 571, "kr": "사무엘 스미스 오트밀 스타우트", "en": "Samuel Smith's Oatmeal Stout", "style": "Oatmeal Stout", "status": "verified"},
-  {"id": null, "kr": "라구니타스 IPA", "en": "Lagunitas IPA", "style": "American IPA", "status": "pending"},
-  {"id": null, "kr": "린데만스 프랑부아즈", "en": "Lindemans Framboise", "style": "Lambic - Fruit", "status": "pending"},
-  {"id": null, "kr": "시메이 블루", "en": "Chimay Grande Réserve (Blue)", "style": "Belgian Strong Dark Ale", "status": "pending"}
+  {"id": 916, "kr": "라구니타스 IPA", "en": "Lagunitas IPA", "style": "American IPA", "status": "verified"},
+  {"id": 11757, "kr": "파운더스 브렉퍼스트 스타우트", "en": "Founders Breakfast Stout", "style": "American Double / Imperial Stout", "status": "verified"},
+  {"id": 599, "kr": "린데만스 프람부아즈", "en": "Lindemans Framboise", "style": "Lambic - Fruit", "status": "verified"},
+  {"id": 1745, "kr": "두체스 드 부르고뉴", "en": "Duchesse De Bourgogne", "style": "Flanders Red Ale", "status": "verified"}
 ]
 ```
 
-- `verified`: 파트2 데이터에서 확인된 맥주다.
-- `pending` 3개는 스타일 분류가 **추정**이다. 확인 방법은 6장 1단계에 있다. 확인되기 전에는 화면에 표시하되 `status`를 바꾸지 않는다.
-- 확인 결과 스타일이 다르면 실제 스타일로 고친다. 그 스타일이 이미 목록에 있으면 같은 군집의 다른 맥주로 바꿔야 하니 사용자에게 묻는다.
-- 군집 커버리지: 0(카스·하이네켄·아사히), 1(기네스·호가든), 2(필스너 우르켈·시에라네바다), 3(린데만스), 4(오트밀 스타우트·라구니타스), 5(파울라너·레페·듀벨·시메이)
+- 16개 모두 `verified`(파트2 데이터에서 확인된 맥주)다.
+- 같은 스타일이 두 쌍 있다: 하이트·하이네켄(Euro Pale Lager), 호가든·블루문(Witbier). 한쪽을 좋아요, 다른 쪽을 별로로 고르면 벡터가 상쇄되어 "좋아요와 별로가 서로 상쇄돼서 취향을 알 수 없어요."가 뜬다.
+- 맥주를 바꿀 때 실제 스타일이 이미 목록에 있으면 같은 군집의 다른 맥주로 바꿔야 하니 사용자에게 묻는다.
+- 군집 커버리지: 0(카스·하이트·하이네켄·아사히), 1(기네스·호가든·블루문), 2(필스너 우르켈·시에라네바다), 3(린데만스·두체스 드 부르고뉴), 4(라구니타스·파운더스 브렉퍼스트 스타우트), 5(파울라너·레페·듀벨)
 
 ---
 

@@ -270,14 +270,14 @@ input[type=range][disabled] { opacity: .4; cursor: default; }
 .axis-label { font-size: 12px; font-weight: 700; fill: var(--ink); pointer-events: none; }
 .zero { stroke: var(--ink); stroke-opacity: .18; stroke-dasharray: 2 4; }
 .pt { transition: opacity .3s var(--ease); }
-.pt .m { transform-box: fill-box; transform-origin: center; transition: transform .3s var(--ease); stroke: var(--ink); stroke-opacity: .55; stroke-width: .8; }
+.pt .m { transform-box: fill-box; transform-origin: center; transition: transform .3s var(--ease); stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .pt.dim { opacity: .2; }
-.pt.rec .m { transform: scale(1.9); stroke: var(--paper); stroke-opacity: 1; stroke-width: 1.2; }
-.pt.hover .m { stroke: var(--ink); stroke-opacity: 1; stroke-width: 2; }
+.pt.rec .m { transform: scale(1.9); stroke-width: 1.5; }
+.pt.hover .m { stroke-width: 2.2; }
 .link { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 5 4; stroke-linecap: round; fill: none; }
-.badge circle { fill: var(--ink); stroke: var(--paper); stroke-width: 2; }
-.badge text { fill: var(--cream); font-size: 12px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
-.me path { fill: var(--ink); stroke: var(--paper); stroke-width: 2; stroke-linejoin: round; }
+.badge circle { fill: #fff; stroke: var(--ink); stroke-width: 2.2; }
+.badge text { fill: var(--ink); font-size: 12px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+.me path { fill: #fff; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
 .me text, .halo { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
 .me text { fill: var(--ink); font-size: 13px; font-weight: 800; text-anchor: middle; }
 .xmark line { stroke-linecap: round; }
@@ -755,7 +755,7 @@ function starPath(ro, ri) {
 
 function shapeIcon(c, size = 14) {
   const s = svg("svg", { viewBox: "-8 -8 16 16", width: size, height: size, "aria-hidden": "true" });
-  s.append(svg("path", { d: shapePath(c, 5.2), fill: CLUSTER_COLORS[c], stroke: "#553320", "stroke-opacity": ".55", "stroke-width": ".8" }));
+  s.append(svg("path", { d: shapePath(c, 5.2), fill: CLUSTER_COLORS[c], stroke: "#553320", "stroke-width": "1" }));
   return s;
 }
 
@@ -867,12 +867,12 @@ function startApp({ web, map, seeds }) {
   const legendEl = document.getElementById("legend");
   clusterNames.forEach((name, c) => { if (name) legendEl.append(el("li", {}, clusterChip(c, name))); });
   const meIcon = svg("svg", { viewBox: "-9 -9 18 18", width: 16, height: 16, "aria-hidden": "true" });
-  meIcon.append(svg("path", { d: starPath(8, 3.4), fill: "#553320" }));
+  meIcon.append(svg("path", { d: starPath(7.4, 3.1), fill: "#fff", stroke: "#553320", "stroke-width": "1.6", "stroke-linejoin": "round" }));
   const xIcon = svg("svg", { viewBox: "-8 -8 16 16", width: 16, height: 16, "aria-hidden": "true" });
   xIcon.append(svg("path", { d: "M-4,-4L4,4M4,-4L-4,4", stroke: "#553320", "stroke-width": "2.2", "stroke-linecap": "round" }));
   const rkIcon = svg("svg", { viewBox: "-9 -9 18 18", width: 16, height: 16, "aria-hidden": "true" });
-  rkIcon.append(svg("circle", { r: 8, fill: "#553320" }));
-  const rkT = svg("text", { "text-anchor": "middle", "dominant-baseline": "central", fill: "#FBDC97", "font-size": "11", "font-weight": "800" });
+  rkIcon.append(svg("circle", { r: 7.6, fill: "#fff", stroke: "#553320", "stroke-width": "1.6" }));
+  const rkT = svg("text", { "text-anchor": "middle", "dominant-baseline": "central", fill: "#553320", "font-size": "10", "font-weight": "800" });
   rkT.textContent = "1";
   rkIcon.append(rkT);
   legendEl.append(
