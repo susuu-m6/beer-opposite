@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>정반대 맥주 추천기</title>
+<script>if (new URLSearchParams(location.search).get("export") === "map") document.documentElement.classList.add("export-map");</script>
 <meta name="description" content="마셔본 맥주 몇 개를 고르면, 나와 취향이 먼 사람들이 좋아한 맥주를 찾아 드려요. 경영경제데이터소프트웨어 팀 프로젝트.">
 <meta name="theme-color" content="#EEB027">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23EEB027'/%3E%3Cpath d='M9 9h12v15a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z' fill='%23FBDC97' stroke='%23553320' stroke-width='2'/%3E%3Cpath d='M21 12h2.5a2.5 2.5 0 0 1 2.5 2.5v3a2.5 2.5 0 0 1-2.5 2.5H21' fill='none' stroke='%23553320' stroke-width='2'/%3E%3Cpath d='M8 9.5c0-2 2-3.5 4-3 1-1.5 4-1.5 5 0 2-.5 4 1 4 3z' fill='%23FDF3DC' stroke='%23553320' stroke-width='1.6'/%3E%3C/svg%3E">
@@ -274,6 +275,7 @@ input[type=range][disabled] { opacity: .4; cursor: default; }
 .pt.dim { opacity: .2; }
 .pt.rec .m { transform: scale(1.9); stroke-width: 1.5; }
 .pt.hover .m { stroke-width: 2.2; }
+.pt.named .m { stroke-width: 1.8; }
 .link { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 5 4; stroke-linecap: round; fill: none; }
 .badge circle { fill: #fff; stroke: var(--ink); stroke-width: 2.2; }
 .badge text { fill: var(--ink); font-size: 12px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
@@ -407,6 +409,25 @@ input[type=range][disabled] { opacity: .4; cursor: default; }
   .qr-dock p { margin-top: 6px; font-size: 13px; font-weight: 800; line-height: 1.3; }
   .jump { display: none; }
 }
+.pt-name { font-size: 13px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--cream); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
+.export-map body { background: var(--cream); }
+.export-map .hero,
+.export-map #step1,
+.export-map .footer,
+.export-map .jump,
+.export-map .qr-dock,
+.export-map #alert,
+.export-map #step2 .step-head,
+.export-map #step2 .levels,
+.export-map .map-note,
+.export-map .status,
+.export-map #recs-area { display: none !important; }
+.export-map #step2 .wrap { max-width: 1120px; padding: 20px; }
+.export-map #step2 .frame { background: none; padding: 0; -webkit-mask: none; mask: none; }
+.export-map .map-box { background: var(--cream); border: 0; border-radius: 0; }
+.export-map .halo { stroke: var(--cream); }
+.export-map .zero { stroke-opacity: .28; }
+.export-map .legend { margin-top: .3rem; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -515,17 +536,20 @@ function createEngine(data) {
   const styles = data.styles;
   const S = styles.length;
   const n = data.n_users;
+  if (data.matrix_dtype !== "float32le") throw new Error("평점표 형식이 float32le가 아닙니다: " + data.matrix_dtype);
   const bin = atob(data.matrix_b64);
-  const q = new Int8Array(Uint8Array.from(bin, c => c.charCodeAt(0)).buffer);
-  if (q.length !== n * S) throw new Error("평점표 크기가 맞지 않습니다: " + q.length);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const m = new Float32Array(bytes.buffer);
+  if (m.length !== n * S) throw new Error("평점표 크기가 맞지 않습니다: " + m.length);
 
   const norms = new Float64Array(n);
   for (let u = 0; u < n; u++) {
     let s2 = 0;
     const row = u * S;
     for (let s = 0; s < S; s++) {
-      const v = q[row + s];
-      if (v !== -128) { const x = v / 10; s2 += x * x; }
+      const x = m[row + s];
+      if (!Number.isNaN(x)) s2 += x * x;
     }
     norms[u] = Math.sqrt(s2);
   }
@@ -542,8 +566,8 @@ function createEngine(data) {
     for (const u of users) {
       const row = u * S;
       for (let s = 0; s < S; s++) {
-        const v = q[row + s];
-        if (v !== -128) { sum[s] += v / 10; cnt[s]++; }
+        const x = m[row + s];
+        if (!Number.isNaN(x)) { sum[s] += x; cnt[s]++; }
       }
     }
     const out = new Float64Array(S);
@@ -575,8 +599,8 @@ function createEngine(data) {
       const row = u * S;
       let dot = 0;
       for (const s of nz) {
-        const x = q[row + s];
-        if (x !== -128) dot += (x / 10) * v[s];
+        const x = m[row + s];
+        if (!Number.isNaN(x)) dot += x * v[s];
       }
       sim[u] = dot / (norms[u] * nv);
     }
@@ -630,18 +654,26 @@ const ENGINE_TESTS = [
     liked: ["American Adjunct Lager", "Euro Pale Lager"],
     disliked: ["Irish Dry Stout"],
     expect: {
-      0: [["Dortmunder / Export Lager", 0.380], ["California Common / Steam Beer", 0.315], ["Flanders Oud Bruin", 0.300], ["Gueuze", 0.260], ["English Bitter", 0.238]],
-      3: [["Keller Bier / Zwickel Bier", 0.546], ["Rauchbier", 0.477], ["English Barleywine", 0.371], ["Belgian Strong Dark Ale", 0.363], ["English Porter", 0.341]],
-      5: [["Keller Bier / Zwickel Bier", 0.456], ["English Barleywine", 0.417], ["Bière de Champagne / Bière Brut", 0.393], ["Rauchbier", 0.371], ["Belgian Strong Dark Ale", 0.371]]
+      0: [["Flanders Oud Bruin", 0.407], ["Dortmunder / Export Lager", 0.346], ["California Common / Steam Beer", 0.291], ["Gueuze", 0.241], ["English Bitter", 0.232]],
+      3: [["Keller Bier / Zwickel Bier", 0.560], ["Rauchbier", 0.499], ["Kristalweizen", 0.416], ["Belgian Strong Dark Ale", 0.352], ["English Barleywine", 0.351]],
+      5: [["Keller Bier / Zwickel Bier", 0.445], ["Rauchbier", 0.426], ["English Barleywine", 0.394], ["Chile Beer", 0.383], ["Bière de Champagne / Bière Brut", 0.378]]
     }
   },
   {
-    name: "테스트 B",
-    liked: ["American IPA", "Russian Imperial Stout"],
+    name: "테스트 C",
+    liked: ["American Adjunct Lager", "Euro Pale Lager"],
     disliked: [],
     expect: {
-      0: [["Milk / Sweet Stout", 0.415], ["English Porter", 0.380], ["American Barleywine", 0.375], ["Foreign / Export Stout", 0.363], ["American Wild Ale", 0.333]],
-      5: [["Scottish Gruit / Ancient Herbed Ale", 0.710], ["Euro Dark Lager", 0.442], ["Keller Bier / Zwickel Bier", 0.365], ["English Pale Mild Ale", 0.340], ["Gose", 0.329]]
+      0: [["Kölsch", 0.570], ["Flanders Red Ale", 0.356], ["Wheatwine", 0.267], ["Berliner Weissbier", 0.243], ["English Bitter", 0.227]],
+      5: [["Chile Beer", 1.107], ["Smoked Beer", 0.386], ["Old Ale", 0.353], ["English Strong Ale", 0.349], ["American Strong Ale", 0.313]]
+    }
+  },
+  {
+    name: "테스트 D",
+    liked: ["American IPA", "American Double / Imperial IPA", "English India Pale Ale (IPA)", "Belgian IPA"],
+    disliked: [],
+    expect: {
+      5: [["Low Alcohol Beer", 1.192], ["Light Lager", 0.431], ["American Adjunct Lager", 0.392], ["Bière de Garde", 0.348], ["English Dark Mild Ale", 0.320]]
     }
   }
 ];
@@ -671,6 +703,7 @@ function runEngineTests(engine, log = console.log) {
 </script>
 
 <script>
+const EXPORT_MAP = document.documentElement.classList.contains("export-map");
 const CLUSTER_COLORS = ["#4A2C17", "#E9AE2A", "#B5502B", "#7A8B3A", "#8E5A9B", "#3B6EA5"];
 const SVGNS = "http://www.w3.org/2000/svg";
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -875,7 +908,7 @@ function startApp({ web, map, seeds }) {
   const rkT = svg("text", { "text-anchor": "middle", "dominant-baseline": "central", fill: "#553320", "font-size": "10", "font-weight": "800" });
   rkT.textContent = "1";
   rkIcon.append(rkT);
-  legendEl.append(
+  if (!EXPORT_MAP) legendEl.append(
     el("li", {}, el("span", { class: "sym" }, meIcon, el("span", { text: "내 위치(좋아요 평균)" }))),
     el("li", {}, el("span", { class: "sym" }, rkIcon, el("span", { text: "추천 순위" }))),
     el("li", {}, el("span", { class: "sym" }, xIcon, el("span", { text: "별로" })))
@@ -974,8 +1007,8 @@ function startApp({ web, map, seeds }) {
     function build() {
       W = Math.round(mapBox.clientWidth);
       if (!W) return;
-      H = Math.round(Math.min(560, Math.max(330, W * (W < 600 ? .95 : .62))));
-      const fs = matchMedia("(min-width: 1280px)").matches ? 15 : 12, lh = Math.round(fs * 1.18);
+      H = EXPORT_MAP ? Math.round(W * .6) : Math.round(Math.min(560, Math.max(330, W * (W < 600 ? .95 : .62))));
+      const fs = EXPORT_MAP || matchMedia("(min-width: 1280px)").matches ? 15 : 12, lh = Math.round(fs * 1.18);
       const side = fs * 2;
       const mL = side, mR = side, mT = 30, mB = 32;
       sx = v => mL + (v - dom.x0) / (dom.x1 - dom.x0) * (W - mL - mR);
@@ -986,9 +1019,9 @@ function startApp({ web, map, seeds }) {
       const lab = (txt, x, y, anchor) => { const t = svg("text", { class: "axis-label halo", x, y, "text-anchor": anchor }); t.textContent = txt; s.append(t); };
       lab("↑ 깔끔·가벼움", W / 2, 19, "middle");
       lab("↓ 묵직·몰트", W / 2, H - 11, "middle");
-      const r = W < 500 ? 4.6 : 5.6;
+      const r = EXPORT_MAP ? 6.4 : W < 500 ? 4.6 : 5.6;
       layers = {};
-      for (const name of ["links", "points", "sides", "xmarks", "badges", "me"]) { layers[name] = svg("g"); s.append(layers[name]); }
+      for (const name of ["links", "points", "names", "sides", "xmarks", "badges", "me"]) { layers[name] = svg("g"); s.append(layers[name]); }
       for (const [chars, x] of [[["←", "대", "중", "적", "·", "가", "벼", "움"], side / 2], [["→", "마", "니", "아", "·", "진", "함"], W - side / 2]]) {
         const top = Math.round((mT + H - mB) / 2 - (chars.length - 1) * lh / 2 + fs * .35);
         const t = svg("text", { class: "axis-label", "text-anchor": "middle" });
@@ -1028,11 +1061,61 @@ function startApp({ web, map, seeds }) {
       mapBox.querySelector(":scope > svg")?.remove();
       mapBox.prepend(s);
       root = s;
+      if (EXPORT_MAP) placeNames(r, { l: mL, r: W - mR, t: mT - 8, b: H - mB + 8 });
       s.addEventListener("pointermove", e => { if (e.pointerType === "mouse") showTipAt(e, 16); });
       s.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hideTip(); });
       s.addEventListener("click", e => showTipAt(e, 24, true));
       current = null;
       update(false);
+    }
+
+    function topStylesByCluster(per) {
+      const groups = new Map();
+      for (const [style, m] of pts) {
+        if (!groups.has(m.cluster)) groups.set(m.cluster, []);
+        groups.get(m.cluster).push([style, web.style_info[style] ? web.style_info[style].n_review : 0]);
+      }
+      return [...groups.keys()].sort((a, b) => a - b).flatMap(c => groups.get(c).sort((a, b) => b[1] - a[1]).slice(0, per).map(a => a[0]));
+    }
+
+    function placeNames(r, bound) {
+      const placed = [];
+      const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+      const g = r + 5;
+      for (const style of topStylesByCluster(2)) {
+        const p = marks.get(style);
+        if (!p) continue;
+        const t = svg("text", { class: "pt-name", "dominant-baseline": "central" });
+        t.textContent = style;
+        layers.names.append(t);
+        const w = t.getComputedTextLength(), h = 14;
+        const up = p.y - g - h / 2 + 2, down = p.y + g + h / 2 - 2;
+        const cands = [
+          [p.x + g, p.y], [p.x - g - w, p.y],
+          [p.x - w / 2, up], [p.x - w / 2, down],
+          [p.x - 6, up], [p.x - 6, down], [p.x + 6 - w, up], [p.x + 6 - w, down],
+          [p.x + g, p.y - h * .8], [p.x + g, p.y + h * .8], [p.x - g - w, p.y - h * .8], [p.x - g - w, p.y + h * .8]
+        ];
+        let best = null, bestCost = Infinity;
+        cands.forEach(([bx, cy], ci) => {
+          const box = { x: bx - 2, y: cy - h / 2 - 1, w: w + 4, h: h + 2 };
+          if (box.x < bound.l || box.x + box.w > bound.r || box.y < bound.t || box.y + box.h > bound.b) return;
+          if (placed.some(q => hit(q, box))) return;
+          let cost = ci * .05;
+          for (const [other, q] of marks) {
+            if (other === style) continue;
+            const cx = Math.max(box.x, Math.min(q.x, box.x + box.w)), cy2 = Math.max(box.y, Math.min(q.y, box.y + box.h));
+            if (Math.hypot(cx - q.x, cy2 - q.y) < r + 2) cost += 1;
+          }
+          if (cost < bestCost) { bestCost = cost; best = { x: bx, y: cy, anchor: "start", box }; }
+        });
+        if (!best) best = { x: p.x + g, y: p.y, anchor: "start", box: { x: p.x + g, y: p.y - h / 2, w, h } };
+        t.setAttribute("x", best.x.toFixed(1));
+        t.setAttribute("y", best.y.toFixed(1));
+        t.setAttribute("text-anchor", best.anchor);
+        placed.push(best.box);
+        p.g.classList.add("named");
+      }
     }
 
     function nearest(e, radius) {
@@ -1175,6 +1258,7 @@ function startApp({ web, map, seeds }) {
       const w = Math.round(mapBox.clientWidth);
       if (w && w !== lastW) { lastW = w; hideTip(); build(); }
     }).observe(mapBox);
+    if (EXPORT_MAP && document.fonts) document.fonts.ready.then(() => build());
     document.addEventListener("click", e => { if (!mapBox.contains(e.target)) hideTip(); });
 
     return { update: a => update(a), build };

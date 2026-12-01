@@ -48,15 +48,17 @@ beer-opposite/
 
 ## 3. 데이터
 
-### 3.1 `web_data.json` (파트2 결과, 약 700KB)
+### 3.1 `web_data.json` (파트2 결과, 약 2.6MB, gzip 전송 시 약 1MB)
 
 | 키 | 내용 |
 |---|---|
 | `styles` | 스타일 이름 104개. 평점표 열 순서이고 알파벳순이다 |
 | `n_users` | 4779 |
-| `matrix_b64` | 사용자 × 스타일 평점표. int8을 행 우선으로 이어 붙인 뒤 base64로 인코딩했다. **값 ÷ 10 = 중심화 평점**, **-128 = 안 마셔봄(빈칸)** |
+| `matrix_b64` | 사용자 × 스타일 평점표. **float32 little-endian**을 행 우선으로 이어 붙인 뒤 base64로 인코딩했다. 값이 곧 **중심화 평점**이고, **NaN = 안 마셔봄(빈칸)** |
+| `matrix_dtype` | `"float32le"` |
+| `matrix_missing` | `"NaN"` |
 | `bands` | `{"0": "top50", "1": [0.2, 0.4], "2": [0.4, 0.6], "3": [0.6, 0.8], "4": [0.8, 0.95], "5": [0.95, 1.0]}` |
-| `seed_beers` | 입력용 맥주 16개(팀 최종본). `seed_beers.json`과 같은 목록이다. 웹은 `seed_beers.json`을 읽는다 (3.3 참고) |
+| `seed_beers` | 파트2 노트북의 입력용 맥주 목록. **웹에서는 쓰지 않는다.** 웹은 `seed_beers.json`(팀 최종본 16개)을 읽는다 (3.3 참고) |
 | `top_beers` | `{스타일: [{beer_name, brewery_name, abv, rating}, ...]}` 스타일별 대표 맥주 최대 3개 (리뷰 30개 이상 중 평점 순) |
 | `style_info` | `{스타일: {n_review, rating, abv}}` |
 
@@ -64,10 +66,12 @@ beer-opposite/
 
 ```js
 const bytes = Uint8Array.from(atob(d.matrix_b64), c => c.charCodeAt(0));
-const q = new Int8Array(bytes.buffer);
+const m = new Float32Array(bytes.buffer);
 ```
 
-`q[u * 104 + s]`가 사용자 `u`, 스타일 `s`의 값이다.
+`m[u * 104 + s]`가 사용자 `u`, 스타일 `s`의 값이다. 빈칸 판정은 `Number.isNaN(m[i])`으로 한다.
+
+> 예전에는 int8(0.1 단위 반올림)이었다. 새 사용자 입력은 몇 개 스타일에만 값이 있어 코사인 유사도가 같은 사용자가 많고, 반올림 정도의 차이에도 이웃 구간 경계가 바뀌어 노트북·PPT 예시와 순위가 달라졌다. 그래서 float32로 바꿨다.
 
 ### 3.2 `style_map.csv` (파트1 결과, 취향 지도)
 
@@ -158,7 +162,7 @@ def recommend_new(liked, disliked=(), level=0, k=5):
     return top
 ```
 
-- `MV`: 평점표, 빈칸은 NaN (int8 값 ÷ 10, -128 → NaN)
+- `MV`: 평점표 (float32 값 그대로, 빈칸은 NaN)
 - `X`: `MV`의 NaN을 0으로 채운 것
 - `sidx`: 스타일 이름 → 열 번호
 
@@ -176,26 +180,32 @@ def recommend_new(liked, disliked=(), level=0, k=5):
 
 ### 4.3 검증 값 (반드시 통과)
 
-위 로직을 `web_data.json`의 **int8 평점표 그대로** 파이썬으로 돌린 결과다. 파트2 노트북의 출력은 float 평점표 기준이라 일부 순위가 다른데, 웹은 아래 값과 같아야 한다.
+위 로직을 `web_data.json`의 **float32 평점표**로 파이썬에서 돌린 결과(안정 정렬)다. 파트2 노트북·PPT 예시와 같다.
 
 **테스트 A**: 좋아요 = American Adjunct Lager, Euro Pale Lager / 별로 = Irish Dry Stout (카스·하이네켄 좋아요, 기네스 별로)
 
 | 강도 | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
-| 0 | Dortmunder / Export Lager (0.380) | California Common / Steam Beer (0.315) | Flanders Oud Bruin (0.300) | Gueuze (0.260) | English Bitter (0.238) |
-| 3 | Keller Bier / Zwickel Bier (0.546) | Rauchbier (0.477) | English Barleywine (0.371) | Belgian Strong Dark Ale (0.363) | English Porter (0.341) |
-| 5 | Keller Bier / Zwickel Bier (0.456) | English Barleywine (0.417) | Bière de Champagne / Bière Brut (0.393) | Rauchbier (0.371) | Belgian Strong Dark Ale (0.371) |
+| 0 | Flanders Oud Bruin (0.407) | Dortmunder / Export Lager (0.346) | California Common / Steam Beer (0.291) | Gueuze (0.241) | English Bitter (0.232) |
+| 3 | Keller Bier / Zwickel Bier (0.560) | Rauchbier (0.499) | Kristalweizen (0.416) | Belgian Strong Dark Ale (0.352) | English Barleywine (0.351) |
+| 5 | Keller Bier / Zwickel Bier (0.445) | Rauchbier (0.426) | English Barleywine (0.394) | Chile Beer (0.383) | Bière de Champagne / Bière Brut (0.378) |
 
-**테스트 B**: 좋아요 = American IPA, Russian Imperial Stout / 별로 없음 (스타일 단위 함수로 직접 호출)
+**테스트 C**: 좋아요 = American Adjunct Lager, Euro Pale Lager / 별로 없음 (카스·하이트 좋아요, 13번 슬라이드 예시)
 
 | 강도 | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
-| 0 | Milk / Sweet Stout (0.415) | English Porter (0.380) | American Barleywine (0.375) | Foreign / Export Stout (0.363) | American Wild Ale (0.333) |
-| 5 | Scottish Gruit / Ancient Herbed Ale (0.710) | Euro Dark Lager (0.442) | Keller Bier / Zwickel Bier (0.365) | English Pale Mild Ale (0.340) | Gose (0.329) |
+| 0 | Kölsch (0.570) | Flanders Red Ale (0.356) | Wheatwine (0.267) | Berliner Weissbier (0.243) | English Bitter (0.227) |
+| 5 | Chile Beer (1.107) | Smoked Beer (0.386) | Old Ale (0.353) | English Strong Ale (0.349) | American Strong Ale (0.313) |
 
-- 추천 함수는 **맥주가 아니라 스타일 이름 배열**을 받도록 만든다 (`recommendStyles(likedStyles, dislikedStyles, level)`). 그래야 테스트 B처럼 바로 검증할 수 있다.
-- `index.html?test=1`로 열면 두 테스트를 돌려서 콘솔에 PASS/FAIL과 차이를 출력한다. 점수는 소수 셋째 자리 반올림으로 비교한다. 평소에는 테스트 코드가 실행되지 않게 한다.
-- 순위 4~5위가 동점 근처(예: 테스트 A 강도 5의 0.371 두 개)라서 순서만 다르면, 정렬 안정성과 부동소수 합산 순서부터 점검한다.
+**테스트 D**: 좋아요 = American IPA, American Double / Imperial IPA, English India Pale Ale (IPA), Belgian IPA / 별로 없음 (파트5 IPA파 예시, 15번 슬라이드. 스타일 단위 함수로 직접 호출)
+
+| 강도 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| 5 | Low Alcohol Beer (1.192) | Light Lager (0.431) | American Adjunct Lager (0.392) | Bière de Garde (0.348) | English Dark Mild Ale (0.320) |
+
+- 추천 함수는 **맥주가 아니라 스타일 이름 배열**을 받도록 만든다 (`recommendStyles(likedStyles, dislikedStyles, level)`). 그래야 테스트 D처럼 바로 검증할 수 있다.
+- `index.html?test=1`로 열면 세 테스트(A·C·D)를 돌려서 콘솔에 PASS/FAIL과 차이를 출력한다. 점수는 소수 셋째 자리 반올림으로 비교한다. 평소에는 테스트 코드가 실행되지 않게 한다.
+- 순위 4~5위가 동점 근처(예: 테스트 A 강도 3의 0.352와 0.351)라서 순서만 다르면, 정렬 안정성과 부동소수 합산 순서부터 점검한다.
 
 ---
 
